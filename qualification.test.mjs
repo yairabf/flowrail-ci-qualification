@@ -29,7 +29,7 @@ not ok 3 - decimal sum equals three tenths
   actual: 0\.30000000000000004
   operator: 'strictEqual'
   stack: \|-
-(?:    [^\n]+\n)+  \.\.\.
+    ([^\n]+)\n(?:    [^\n]+\n)*  \.\.\.
 1\.\.3
 # tests 3
 # suites 0
@@ -59,5 +59,7 @@ test('the CI command reports exactly the approved decimal assertion failure', ()
 
   const match = report.exec(child.stdout)
   assert.ok(match, `Unexpected TAP report:\n${child.stdout}`)
-  assert.equal(match[1], `${fileURLToPath(new URL('sum.test.mjs', import.meta.url))}:7:1`)
+  const testFile = new URL('sum.test.mjs', import.meta.url)
+  assert.equal(match[1], `${fileURLToPath(testFile)}:7:1`, 'test declaration location')
+  assert.equal(match[2], `TestContext.<anonymous> (${testFile.href}:7:54)`, 'assertion stack frame')
 })
